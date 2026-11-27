@@ -164,7 +164,7 @@ npm run build:embed
 
 执行链路：`tsc` 类型检查 → `vite build --config vite.embed.config.ts`（IIFE 单文件，CSS 与 three.js 全部内联）→ `scripts/postbuild-embed.mjs`（生成 npm 包清单）。成功后输出：
 
-```
+```text
 [embed] kurocat-embed.js  1556.1 KB (single file: CSS + 3D engine inlined)
 [embed] package.json     kurocat-embed@5.1.3
 ```
