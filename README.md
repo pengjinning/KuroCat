@@ -260,9 +260,11 @@ KuroCat 单文件原生内置 **Stdio** 与 **本机 Streamable HTTP（`127.0.0.
 
 前置环境：Windows 10/11 或 macOS 11+、Node.js 18+、Rust（`cargo`）。
 
+> 📖 详细的分平台启动步骤、权限配置、构建产物路径与排错指南见 [**本地启动步骤（readme.zh.md）**](./readme.zh.md)。
+
 ```bash
 git clone https://github.com/qianyiai/KuroCat.git
-cd kurocat
+cd KuroCat
 npm install
 npm run tauri:dev      # 本地热更新调试
 npm run tauri:build    # 编译 Release 安装包
