@@ -148,7 +148,65 @@ npm run tauri:dev
 ```bash
 cargo test --manifest-path src-tauri/Cargo.toml   # Rust 单元测试（与 CI 一致）
 npx tsc --noEmit                                  # 前端类型检查
+npm run build                                     # 类型检查 + Vite 打包（桌面端前端，验证可编译)
+npm run build:web                                 # 构建官网静态站点到 dist-web/
 ```
+
+### 网页嵌入 SDK（`kurocat-embed.js`）的构建与测试
+
+KuroCat 可以通过一行 `<script>` 嵌入第三方网页（见 [docs/embed.md](./docs/embed.md)）。该 SDK 与桌面端共用同一套引擎源码，但单独打包成一个自包含的单文件，**不依赖 Tauri / Rust**，因此只需 Node 环境即可构建和测试。
+
+**1. 构建（无需安装额外依赖，`npm install` 已足够）**
+
+```bash
+npm run build:embed
+```
+
+执行链路：`tsc` 类型检查 → `vite build --config vite.embed.config.ts`（IIFE 单文件，CSS 与 three.js 全部内联）→ `scripts/postbuild-embed.mjs`（生成 npm 包清单）。成功后输出：
+
+```
+[embed] kurocat-embed.js  1556.1 KB (single file: CSS + 3D engine inlined)
+[embed] package.json     kurocat-embed@5.1.3
+```
+
+产物在 `dist-embed/`：`kurocat-embed.js`、`package.json`、`README.md`、`LICENSE`，整个目录可直接 `npm publish`。
+
+> 默认 `KuroCat.version` 为 `dev`；发布时通过环境变量写入真实版本号，与 `package.json` 保持一致：
+>
+> ```bash
+> KUROCAT_EMBED_VERSION=$(node -p "require('./package.json').version") npm run build:embed
+> ```
+
+**2. 本地测试（浏览器实测）**
+
+仓库自带一个全功能演示页 `embed-demo/index.html`，它通过真实的 `<script src="../dist-embed/kurocat-embed.js">` 加载**构建产物**（与第三方站点的使用方式完全一致），覆盖皮肤切换、3D/2D 切换、360° 旋转、15 个互动动作、`destroy()` / 重新挂载。
+
+用 Vite 开发服务器直接预览（推荐，复用桌面的 `npm run dev`）：
+
+```bash
+npm run build:embed     # 先构建，演示页读取的是 dist-embed/ 下的产物
+npm run dev             # Vite 监听 http://localhost:1420
+# 浏览器打开 http://localhost:1420/embed-demo/
+```
+
+> 开发服务器返回的是未压缩的脚本（约 7 MB），仅用于功能验证。要测**正式体积与缓存行为**，请用任意静态服务器指向仓库根目录，例如 `python3 -m http.server 4173` 后打开 <http://127.0.0.1:4173/embed-demo/>。
+
+验证要点：页面底部日志应依次出现 `mounted — skins available: …` 与 `ready — engine=3d, version=…`；在页面上敲键盘猫爪会敲键、鼠标在猫头上来回滑动会眯眼呼噜、点击鼻子/下巴/尾巴会分别触发 `tap zone: nose / chin / tail`。浏览器控制台应**无任何报错**。
+
+**3. 验证 npm 包内容（无需真的发布）**
+
+```bash
+cd dist-embed && npm pack --dry-run
+# 期望：name: kurocat-embed · version: 5.1.3 · total files: 4 · package size ≈ 750 kB
+```
+
+**4. 模拟第三方站点安装**
+
+```bash
+npm init -y && npm install ../dist-embed     # 在任意空目录中，以本地路径安装刚构建的包
+```
+
+然后在 HTML 中用 `<script src="node_modules/kurocat-embed/kurocat-embed.js"></script>` 引入并 `new KuroCat({ target: '#kurocat' })`，即可确认包的 `main` / `files` 字段正确。
 
 ---
 
@@ -188,6 +246,7 @@ scripts/macos-codesign.sh sign src-tauri/target/release/bundle/macos/KuroCat.app
 | `npm run tauri:dev` | **启动桌面客户端（开发模式，热更新）** |
 | `npm run tauri:build` | 编译 Release 安装包 |
 | `npm run build` | `tsc` 类型检查 + Vite 打包到 `dist/` |
+| `npm run build:embed` | 构建网页嵌入 SDK 单文件 `dist-embed/kurocat-embed.js`（详见《测试与代码检查》） |
 | `npm run build:web` | 构建官网静态站点 |
 | `npm run build:android-web` | 构建 Android 内嵌 Web 资源 |
 | `npm run preview` | 预览 `dist/` 构建结果 |
@@ -253,6 +312,20 @@ registry = "sparse+https://rsproxy.cn/index/"
 <summary><b>6. Windows 提示缺少 WebView2</b></summary>
 
 安装微软官方引导程序 [MicrosoftEdgeWebview2Setup.exe](https://go.microsoft.com/fwlink/p/?LinkId=2124703)；Win7 请改用内置 WebView2 109 的离线绿包。
+
+</details>
+
+<details>
+<summary><b>7. <code>npm run build:embed</code> 报 <code>tsc</code> 错误，但桌面端能正常启动</b></summary>
+
+`build:embed` 的第一步是全量 `tsc`，而 `tauri:dev` 不做类型检查，所以类型错误只会在构建嵌入包时暴露。先单独运行 `npx tsc --noEmit` 定位并修复。常见原因是 `src/embedEntry.ts` 或其引用的引擎文件被改动后出现类型不匹配。
+
+</details>
+
+<details>
+<summary><b>8. 嵌入页里 <code>KuroCat is not a constructor</code></b></summary>
+
+说明加载到的不是最新构建的 `kurocat-embed.js`（浏览器缓存了旧版本）。对 `<script src>` 的 URL 追加查询参数（如 `kurocat-embed.js?v=5.1.3`）强制刷新，或清空站点缓存后重试。构建产物的正确形态是 `window.KuroCat` **直接就是类**，可用 `typeof KuroCat === 'function'` 快速自检。
 
 </details>
 

@@ -176,6 +176,7 @@ brew install --cask qianyiai/tap/kurocat
 - **⌨️ 65% / 108-Key &amp; Independent Mouse**: Instant layout &amp; perspective flip, customizable tail-key patting, distinct Left/Right/Middle click colors, and floating 3D key bubbles.
 - **🙈 OS-Level Password Privacy Guard**: Automatically detects Windows &amp; macOS password fields, blocks keystroke forwarding at the hook level, and makes the cat close its eyes (BigFish covers both eyes).
 - **🎥 OBS Alpha Source &amp; Silent Upgrades**: Native transparent overlay, multi-monitor pinning, macOS fullscreen Space support, and SHA-256 verified auto-updates.
+- **🌐 Embed on any web page with one script**: The same 3D / 2D engines ship as a single-file `kurocat-embed.js` — add one `<script>` tag and your site gets a black cat that reacts to the whole page's keyboard &amp; mouse (7 skins, head-petting purr, automatic WebGL fallback). See the [Web Embed docs](./docs/embed.en.md).
 
 ---
 

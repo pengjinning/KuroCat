@@ -1,0 +1,35 @@
+{
+  "name": "kurocat-embed",
+  "version": "0.0.0",
+  "description": "Embed the KuroCat typing companion (3D/2D) into any web page with one <script> tag.",
+  "license": "MIT",
+  "homepage": "https://kurocat.org/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qianyiai/KuroCat.git",
+    "directory": "dist-embed"
+  },
+  "bugs": "https://github.com/qianyiai/KuroCat/issues",
+  "keywords": [
+    "kurocat",
+    "desktop-pet",
+    "web-pet",
+    "cat",
+    "typing",
+    "bongo-cat",
+    "embed",
+    "widget",
+    "three.js",
+    "canvas"
+  ],
+  "main": "kurocat-embed.js",
+  "browser": "kurocat-embed.js",
+  "files": [
+    "kurocat-embed.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./kurocat-embed.js"
+  ]
+}

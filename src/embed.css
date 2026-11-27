@@ -1,0 +1,38 @@
+/* KuroCat Web Embed — shell styles only. All rules are scoped under `.kurocat-root`
+   so host-page CSS never leaks into the pet and the pet never leaks into the host. */
+.kurocat-root {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 120px;
+  min-height: 120px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  contain: layout paint style;
+}
+
+.kurocat-root .kurocat-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.kurocat-root .kurocat-canvas.kurocat-hidden {
+  display: none !important;
+}
+
+.kurocat-root.kurocat-petting,
+.kurocat-root.kurocat-orbit-enabled {
+  cursor: grab;
+}
+
+.kurocat-root.kurocat-orbit-dragging {
+  cursor: grabbing;
+}
