@@ -86,7 +86,7 @@ npm run tauri:dev
 
 开发模式下被授权的是二进制本体，路径为：
 
-```
+```text
 <仓库目录>/src-tauri/target/debug/KuroCat
 ```
 
@@ -179,7 +179,7 @@ npm run build:embed
 
 **2. 本地测试（浏览器实测）**
 
-仓库自带一个全功能演示页 `embed-demo/index.html`，它通过真实的 `<script src="../dist-embed/kurocat-embed.js">` 加载**构建产物**（与第三方站点的使用方式完全一致），覆盖皮肤切换、3D/2D 切换、360° 旋转、15 个互动动作、`destroy()` / 重新挂载。
+仓库自带一个全功能演示页 `embed-demo/index.html`，它通过真实的 `<script src="./kurocat-embed.js">` 加载**构建产物**（与第三方站点的使用方式完全一致）。页面只有一个 `<div id="kurocat">` 和一行 `new KuroCat({...})`——**没有任何按钮**，所有设置（皮肤切换、透明 / 项圈 / 耳机、拖动 / 360° 旋转 / 声音 / 隐私模式、3D/2D 切换、65%/108 键盘、9 个表情动作、销毁实例）都在 **SDK 内置的右键菜单**里：在小猫上单击右键即可打开，菜单语言自动跟随页面（中 / 英），<kbd>Esc</kbd> 或点击菜单外任意处关闭，支持悬停展开与方向键 + 回车操作。拖动时把猫推向浏览器左右边缘，它会像桌面端一样**贴边躲藏（Edge-Peek）**，悬停探头、拖离取消。要关闭菜单传 `contextMenu: false`，关闭贴边传 `edgePeek: false`，详见 [Web Embed 文档](./docs/embed.md)。
 
 用 Vite 开发服务器直接预览（推荐，复用桌面的 `npm run dev`）：
 

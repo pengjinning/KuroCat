@@ -36,3 +36,139 @@
 .kurocat-root.kurocat-orbit-dragging {
   cursor: grabbing;
 }
+
+/* Scruff drag: the host is lifted out of the layout and follows the pointer. */
+.kurocat-root.kurocat-draggable {
+  /* Touch drags must reach us instead of scrolling the page. */
+  touch-action: none;
+  cursor: grab;
+}
+
+/* Edge-Peek: the pet is parked against a viewport edge (engines render the peek pose).
+   Dragging it pulls it back off the edge, so keep the grab cursor on the parked box. */
+.kurocat-root.kurocat-peek-left,
+.kurocat-root.kurocat-peek-right {
+  cursor: grab;
+}
+
+/* While dragging we deliberately do NOT outline the host box with a shadow or radius:
+   the pet is not a rectangle, and the scruff "pick-up" animation plus the grabbing cursor
+   already communicate the lift. Keeps compositing cheap while moving. */
+.kurocat-root.kurocat-dragging {
+  cursor: grabbing;
+  will-change: left, top;
+}
+
+/* Built-in right-click settings menu. Appended to <body> so the host never clips it, and
+   raised above the SDK's own dragged host (z-index 2147483000). Every class is prefixed
+   `kurocat-ctx` so host-page CSS cannot collide with it. */
+.kurocat-ctx {
+  position: fixed;
+  z-index: 2147483100;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid #2e323c;
+  background: rgba(22, 24, 29, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: #e6e8ec;
+  font: 12.5px/1.35 "Segoe UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  direction: ltr;
+}
+
+.kurocat-ctx-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: #262932;
+}
+
+.kurocat-ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none;
+}
+
+.kurocat-ctx-item:hover,
+.kurocat-ctx-item:focus-visible,
+.kurocat-ctx-item.kurocat-ctx-open {
+  background: #22262f;
+  color: #c8f538;
+}
+
+.kurocat-ctx-item[disabled] {
+  color: #4b5361;
+  cursor: default;
+}
+
+.kurocat-ctx-item[disabled]:hover {
+  background: transparent;
+}
+
+.kurocat-ctx-check {
+  flex: none;
+  width: 1.1em;
+  color: #c8f538;
+}
+
+.kurocat-ctx-check.kurocat-ctx-off {
+  visibility: hidden;
+}
+
+.kurocat-ctx-grow {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kurocat-ctx-state {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #7d8797;
+  font-size: 11.5px;
+}
+
+.kurocat-ctx-item:hover .kurocat-ctx-state,
+.kurocat-ctx-item.kurocat-ctx-open .kurocat-ctx-state {
+  color: #c8f538;
+}
+
+.kurocat-ctx-caret {
+  flex: none;
+  color: #7d8797;
+  font-size: 10px;
+}
+
+/* Touch / narrow viewports: a fixed popup with side-by-side submenus does not fit, so the
+   menu hugs the bottom of the screen and submenus replace their parent level. */
+@media (max-width: 520px), (pointer: coarse) {
+  .kurocat-ctx {
+    left: 12px !important;
+    right: 12px;
+    top: auto !important;
+    bottom: 12px !important;
+    min-width: 0;
+    max-width: none;
+    max-height: 70vh;
+    overflow: auto;
+  }
+}

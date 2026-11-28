@@ -25,9 +25,14 @@
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
       }
       h1 { margin: 0 0 4px; font-size: 18px; }
-      .sub { margin: 0 0 14px; color: #9aa3b2; font-size: 13px; }
-      /* The host element. The SDK only fills this box; it never touches anything else. */
+      .sub { margin: 0 0 14px; color: #9aa3b2; font-size: 13px; line-height: 1.5; }
+      code { color: #c8f538; }
+      /* The host element. The SDK only fills this box; it never touches anything else.
+         With `transparent: true` the SDK strips background/border/shadow so ONLY the cat shows.
+         The dashed outline below is drawn with a pseudo-element on purpose: it is NOT one of the
+         properties the SDK strips, so it keeps marking the mount area for this demo. */
       #kurocat {
+        position: relative;
         width: 100%;
         height: 360px;
         border-radius: 12px;
@@ -35,20 +40,20 @@
           radial-gradient(circle at 50% 42%, rgba(212, 240, 68, 0.09) 0%, rgba(41, 151, 255, 0.04) 44%, transparent 72%),
           linear-gradient(180deg, #1a1c22 0%, #111318 100%);
         border: 1px solid #23262e;
+        transition: background 0.25s ease, border-color 0.25s ease;
       }
-      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
-      button, select, input {
-        font: inherit;
-        font-size: 12.5px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        border: 1px solid #2e323c;
-        background: #1c1f26;
-        color: #e6e8ec;
+      #kurocat:empty::before {
+        content: 'KuroCat mounts here';
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border: 1px dashed #2e323c;
+        border-radius: 12px;
+        color: #556070;
+        font-size: 13px;
       }
-      button { cursor: pointer; }
-      button:hover { border-color: #c8f538; color: #c8f538; }
-      #text { flex: 1; min-width: 200px; }
+      .hint { margin: 10px 0 0; font-size: 12.5px; color: #9aa3b2; text-align: center; }
       #log {
         margin-top: 14px;
         padding: 10px 12px;
@@ -62,7 +67,6 @@
         color: #9fd67a;
         white-space: pre-wrap;
       }
-      code { color: #c8f538; }
     </style>
   </head>
   <body>
@@ -70,50 +74,21 @@
       <h1>🐈‍⬛ KuroCat Web Embed — Demo</h1>
       <p class="sub">
         One <code>&lt;script src="kurocat-embed.js"&gt;</code> tag. Type anywhere on this page, move the mouse
-        over the cat to pet it, click its nose / chin / tail. The text box below is ignored by the cat
-        (typing targets are excluded).
+        over the cat to pet it, click its nose / chin / tail, and <strong>drag the cat</strong> to move it anywhere
+        in the window (position is remembered). <strong>Push it against the left / right edge</strong> and it
+        parks there in Edge-Peek (hover to peek out, drag off to release). Every setting lives in the cat's
+        <strong>right-click menu</strong>.
       </p>
 
-      <!-- Host element: the SDK mounts here -->
+      <!-- Host element: the SDK mounts here. Nothing else on this page is required. -->
       <div id="kurocat"></div>
-
-      <div class="row">
-        <select id="skin" title="Skin">
-          <option value="black">小黑猫 black</option>
-          <option value="ragdoll">布偶猫 ragdoll</option>
-          <option value="orange-tabby">橘猫 orange-tabby</option>
-          <option value="calico">三花 calico</option>
-          <option value="tuxedo">奶牛 tuxedo</option>
-          <option value="siamese">暹罗 siamese</option>
-          <option value="dafeiyu">大肥鱼 dafeiyu (2D only)</option>
-        </select>
-        <button data-act="mode">Toggle 3D / 2D</button>
-        <button data-act="layout">Toggle 65% / 108</button>
-        <button data-act="orbit">Toggle 360° orbit</button>
-        <button data-act="collar">Collar: red</button>
-        <button data-act="headphones">Headphones</button>
-      </div>
-      <div class="row">
-        <button data-act="curious">😮 Curious</button>
-        <button data-act="grumpy">😠 Grumpy</button>
-        <button data-act="sleep">💤 Sleep</button>
-        <button data-act="wake">⏰ Wake</button>
-        <button data-act="happy">😊 Happy</button>
-        <button data-act="boop">👉 Boop nose</button>
-        <button data-act="chin">🤚 Chin scratch</button>
-        <button data-act="tailpoke">🐾 Tail poke</button>
-        <button data-act="knead">🍞 Knead</button>
-      </div>
-      <div class="row">
-        <input id="text" placeholder="Type here — the cat will NOT react (ignored input)" />
-        <button data-act="destroy">Destroy</button>
-        <button data-act="recreate">Recreate</button>
-      </div>
+      <p class="hint">⚙️ <strong>Right-click the cat</strong> to open its settings menu · drag it to a side edge to park it</p>
       <div id="log" aria-live="polite"></div>
     </div>
 
-    <!-- The ONLY thing a third-party site needs. -->
-    <script src="../dist-embed/kurocat-embed.js"></script>
+    <!-- The ONLY thing a third-party site needs. This demo loads the real build output
+         (run `npm run build:embed` first) exactly the way a host page would. -->
+    <script src="./kurocat-embed.js"></script>
     <script>
       const logEl = document.getElementById('log');
       const log = (msg) => {
@@ -122,74 +97,25 @@
         logEl.scrollTop = logEl.scrollHeight;
       };
 
-      let cat = null;
-      let layoutIs108 = false;
-      let orbitOn = false;
-
-      function mount() {
-        cat = new KuroCat({
-          target: '#kurocat',
-          mode: '3d',
-          skin: 'black',
-          sound: false, // demo keeps audio off so it does not fight the autoplay policy
-        });
-        cat.on.ready(() => log(`ready — engine=${cat.currentMode}, version=${KuroCat.version}`));
-        cat.on.fallback((reason) => log(`fallback to 2D — ${reason}`));
-        cat.on.tap((zone) => log(`tap zone: ${zone}`));
-        cat.on.sleep(() => log('cat fell asleep 💤'));
-        log(`mounted — skins available: ${KuroCat.skins.join(', ')}`);
-      }
-      mount();
-
-      document.getElementById('skin').addEventListener('change', (e) => {
-        cat?.setSkin(e.target.value);
-        log(`skin → ${e.target.value} (engine=${cat?.currentMode})`);
+      // That's the whole integration. The right-click menu is built into the SDK.
+      const cat = new KuroCat({
+        target: '#kurocat',
+        mode: '3d',
+        skin: 'black',
+        sound: false, // demo keeps audio off so it does not fight the autoplay policy
+        draggable: true,
+        persistPosition: true,
+        transparent: true, // only the cat is visible — no rectangular box
       });
-
-      document.querySelectorAll('button[data-act]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const act = btn.dataset.act;
-          if (act === 'destroy') {
-            cat?.destroy();
-            cat = null;
-            log('destroy() called — listeners & canvases removed');
-            return;
-          }
-          if (act === 'recreate') {
-            cat?.destroy();
-            mount();
-            return;
-          }
-          if (!cat) return log('instance destroyed — click Recreate first');
-          switch (act) {
-            case 'mode':
-              cat.setMode(cat.currentMode === '3d' ? '2d' : '3d');
-              log(`mode → ${cat.currentMode}`);
-              break;
-            case 'layout':
-              layoutIs108 = !layoutIs108;
-              cat.setLayout(layoutIs108 ? '108' : '65');
-              log(`layout → ${layoutIs108 ? '108' : '65'}`);
-              break;
-            case 'orbit':
-              orbitOn = !orbitOn;
-              cat.setOrbit(orbitOn);
-              log(`orbit → ${orbitOn}`);
-              break;
-            case 'collar': cat.setCollar('red'); log('collar → red'); break;
-            case 'headphones': cat.setHeadphones(true); log('headphones on'); break;
-            case 'curious': cat.curious(); log('curious()'); break;
-            case 'grumpy': cat.grumpy(); log('grumpy()'); break;
-            case 'sleep': cat.sleep(); log('sleep()'); break;
-            case 'wake': cat.wake(); log('wake()'); break;
-            case 'happy': cat.happy(); log('happy()'); break;
-            case 'boop': cat.boop(); log('boop()'); break;
-            case 'chin': cat.chinScratch(); log('chinScratch()'); break;
-            case 'tailpoke': cat.tailPoke(); log('tailPoke()'); break;
-            case 'knead': cat.knead(); log('knead()'); break;
-          }
-        });
-      });
+      cat.on.ready(() => log(`ready — engine=${cat.currentMode}, version=${KuroCat.version}`));
+      cat.on.fallback((reason) => log(`fallback to 2D — ${reason}`));
+      cat.on.tap((zone) => log(`tap zone: ${zone}`));
+      cat.on.sleep(() => log('cat fell asleep 💤'));
+      cat.on.dragstart((p) => log(`dragstart @ (${p.x}, ${p.y})`));
+      cat.on.dragend((p) => log(`dragend @ (${p.x}, ${p.y}) — position saved`));
+      cat.on.menu((open) => log(`context menu ${open ? 'opened' : 'closed'}`));
+      cat.on.peek((edge) => log(edge === 'none' ? 'edge-peek released' : `edge-peek → ${edge} (parked)`));
+      log(`mounted — skins available: ${KuroCat.skins.join(', ')}`);
     </script>
   </body>
 </html>
